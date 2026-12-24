@@ -6,11 +6,16 @@
     <title>Christmas Feast Table</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for cozy holiday typography -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Comfortaa:wght@300..700&family=Fira+Sans:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
     <style>
+        html, body {
+            min-height: 100%;
+            overflow: auto;
+        }
         body {
             font-family: Comfortaa, sans-serif;
             background: radial-gradient(circle at top, #1f3d2b 0%, #0f2418 60%, #08140d 100%);
@@ -21,6 +26,7 @@
         }
         ::-webkit-scrollbar {
             width: 8px;
+            height: 8px;
         }
         ::-webkit-scrollbar-track {
             background: #132a1c;
@@ -44,7 +50,7 @@
         }
     </style>
 </head>
-<body class="h-screen w-screen flex flex-col relative select-none">
+<body class="min-h-screen w-full flex flex-col relative select-none">
 
     <!-- Falling Snow Overlay Canvas -->
     <canvas id="snowCanvas"></canvas>
@@ -88,8 +94,8 @@
     </header>
 
     <!-- Main Table Canvas Container -->
-    <main id="tableScrollContainer" class="relative flex-1 w-full overflow-y-auto overflow-x-auto flex items-start justify-center py-4 z-0">
-        <canvas id="tableCanvas" class="w-full shrink-0 cursor-pointer block"></canvas>
+    <main id="tableScrollContainer" class="relative w-full py-4 overflow-x-auto overflow-y-auto z-0">
+        <canvas id="tableCanvas" class="cursor-pointer block"></canvas>
 
         <!-- Hint Overlay (bottom left) -->
         <div class="fixed bottom-3 left-3 sm:bottom-4 sm:left-4 z-20 pointer-events-none bg-[#0b1b12]/75 backdrop-blur-sm border border-amber-400/20 rounded-xl px-3 py-2 text-xs text-amber-100/90 shadow-lg">
@@ -600,17 +606,22 @@
         let lastPlateCount = plates.length;
 
         function computeCanvasDimensions() {
-            const container = document.getElementById('tableScrollContainer');
-            const viewW = Math.round(container ? container.clientWidth : window.innerWidth);
-            const viewH = Math.round(container ? container.clientHeight : (window.innerHeight - 72));
-            isMobilePortrait = window.innerWidth <= 768;
+            const viewW = Math.round(document.documentElement.clientWidth || window.innerWidth);
+            const viewH = Math.round(window.innerHeight - 72);
+            isMobilePortrait = viewW <= 768;
+
+            const pairs = Math.max(2, Math.ceil(plates.length / 2));
 
             if (isMobilePortrait) {
-                const pairRows = Math.max(2, Math.ceil(plates.length / 2));
-                const dynamicH = Math.max(viewH + 200, pairRows * 168 + 200);
-                return { w: viewW, h: Math.round(dynamicH) };
+                const neededH = pairs * 165 + 220;
+                return { w: viewW, h: Math.max(viewH + 120, neededH) };
             }
-            return { w: viewW, h: Math.max(viewH + 240, 760) };
+
+            const neededW = pairs * 155 + 260;
+            return {
+                w: Math.max(viewW, neededW),
+                h: Math.max(viewH + 120, 620)
+            };
         }
 
         function syncCanvasSizeIfNeeded() {
@@ -1042,8 +1053,12 @@
             const cx = width / 2;
             const cy = height / 2;
 
-            const tableW = isMobilePortrait ? Math.min(width - 28, 390) : Math.max(300, Math.min(width * 0.9, 1080));
-            const tableH = isMobilePortrait ? (height - 110) : Math.max(240, Math.min(height * 0.78, 560));
+            const tableW = isMobilePortrait
+                ? Math.min(width - 28, 390)
+                : Math.max(360, width - 48);
+            const tableH = isMobilePortrait
+                ? Math.max(360, height - 80)
+                : Math.max(280, Math.min(height - 120, 560));
             const tableX = cx - tableW / 2;
             const tableY = isMobilePortrait ? 32 : (cy - tableH / 2);
             const cornerR = isMobilePortrait ? 44 : Math.min(80, tableH * 0.32);
@@ -1137,9 +1152,7 @@
 
             plateHitboxes = [];
             const count = plates.length;
-            const plateRadius = isMobilePortrait
-                ? Math.max(30, Math.min(40, tableW * 0.115))
-                : Math.max(28, Math.min(44, tableW / Math.max(count * 1.45, 9.5)));
+            const plateRadius = isMobilePortrait ? 36 : 42;
 
             plates.forEach((plate, idx) => {
                 let px, py;
@@ -1156,10 +1169,10 @@
                     const isTop = idx % 2 === 0;
                     const col = Math.floor(idx / 2);
                     const colsOnSide = Math.ceil((isTop ? count : count - 1) / 2);
-                    const usableW = tableW - plateRadius * 2 - 90;
+                    const usableW = Math.max(0, tableW - plateRadius * 2 - 110);
                     const colX = colsOnSide <= 1
-                        ? cx
-                        : (tableX + plateRadius + 45) + (col / (colsOnSide - 1)) * usableW;
+                        ? (tableX + tableW / 2)
+                        : (tableX + plateRadius + 55) + (col / (colsOnSide - 1)) * usableW;
                     const runnerH = Math.min(115, tableH * 0.3);
                     const sideYOffset = runnerH / 2 + (tableH / 2 - runnerH / 2) / 2;
                     px = colX;
@@ -1304,4 +1317,3 @@
     </script>
 </body>
 </html>
-
