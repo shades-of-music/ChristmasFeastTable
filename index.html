@@ -947,12 +947,7 @@
             ctx.fill();
 
             const grad = vertical
-                ? ctx.createLinearGradient(x, y, x + w, y)
-                : ctx.createLinearGradient(x, y, x, y + h);
-            grad.addColorStop(0, '#8f1d28');
-            grad.addColorStop(0.06, '#f5ecd7');
-            grad.addColorStop(0.94, '#f5ecd7');
-            grad.addColorStop(1, '#8f1d28');
+            ctx.fillStyle = '#8f1d28';
 
             ctx.fillStyle = grad;
             ctx.beginPath();
