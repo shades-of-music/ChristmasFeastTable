@@ -1,0 +1,26 @@
+{
+  "id": "/",
+  "name": "ChristmasFeastTable",
+  "short_name": "FeastTable",
+  "description": "Pull up a chair and share your holiday plate live!",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#00005b",
+  "theme_color": "#00005b",
+  "categories": ["community"],
+  "icons": [
+    {
+      "src": "christmas-tree.png",
+      "sizes": "896x896",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "christmas-tree.png",
+      "sizes": "896x896",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}
