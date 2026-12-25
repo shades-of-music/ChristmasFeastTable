@@ -624,7 +624,7 @@
         function computeCanvasDimensions() {
             const viewW = Math.round(document.documentElement.clientWidth || window.innerWidth);
             const viewH = Math.round(window.innerHeight - 72);
-            isMobilePortrait = viewW <= 1640;
+            isMobilePortrait = viewW <= 720;
 
             const pairs = Math.max(2, Math.ceil(plates.length / 2));
 
